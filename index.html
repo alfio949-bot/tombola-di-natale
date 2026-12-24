@@ -1,0 +1,1723 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+
+    <link rel="icon" href="data:," />
+    <title>Tombola di Natale</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --rosso: #4a0f18;
+        --rosso-scuro: #2b0810;
+        --rosso-vivo: #8c1d2f;
+        --oro: #c9a24b;
+        --oro-chiaro: #ecd28f;
+        --oro-pallido: #f4e3b2;
+        --crema: #f7ecd4;
+        --crema-tenue: #e8d9b8;
+        --inchiostro: #3a1420;
+        --testo-tenue: #d9c39a;
+      }
+
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+      html { scroll-behavior: smooth; }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        font-family: "Jost", system-ui, -apple-system, sans-serif;
+        color: var(--crema);
+        background:
+          radial-gradient(120% 60% at 50% -10%, rgba(201, 162, 75, 0.20), transparent 60%),
+          radial-gradient(90% 50% at 50% 110%, rgba(140, 29, 47, 0.55), transparent 65%),
+          linear-gradient(180deg, #3d0d16 0%, var(--rosso-scuro) 55%, #20060c 100%);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+
+      /* Cornice dorata sottile, come una cartella stampata */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 10px;
+        border: 1px solid rgba(201, 162, 75, 0.45);
+        outline: 1px solid rgba(201, 162, 75, 0.18);
+        outline-offset: 4px;
+        border-radius: 6px;
+        pointer-events: none;
+        z-index: 50;
+      }
+
+      .pagina {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 28px 22px 40px;
+      }
+
+      /* ---------- Intestazione ---------- */
+      .intestazione { text-align: center; margin-bottom: 6px; }
+
+      .ghirlanda {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        color: var(--oro);
+        margin-bottom: 10px;
+      }
+      .ghirlanda .linea {
+        height: 1px;
+        width: 64px;
+        background: linear-gradient(90deg, transparent, var(--oro));
+      }
+      .ghirlanda .linea:last-child {
+        background: linear-gradient(90deg, var(--oro), transparent);
+      }
+      .ghirlanda svg { flex: none; }
+
+      .soprattitolo {
+        margin: 0;
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        color: var(--oro-chiaro);
+      }
+
+      h1 {
+        margin: 6px 0 4px;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-weight: 600;
+        font-size: clamp(2.4rem, 10vw, 3.4rem);
+        line-height: 1.05;
+        letter-spacing: 0.01em;
+        color: var(--crema);
+      }
+      h1 em { font-style: italic; color: var(--oro-chiaro); }
+
+      .sottotitolo {
+        margin: 0;
+        font-size: 0.98rem;
+        font-weight: 400;
+        color: var(--testo-tenue);
+      }
+
+      /* ---------- Palco dell'estrazione ---------- */
+      .palco {
+        margin-top: 26px;
+        text-align: center;
+        padding: 30px 18px 26px;
+        border: 1px solid rgba(201, 162, 75, 0.35);
+        border-radius: 18px;
+        background:
+          radial-gradient(80% 90% at 50% 0%, rgba(201, 162, 75, 0.14), transparent 70%),
+          linear-gradient(180deg, rgba(247, 236, 212, 0.05), rgba(247, 236, 212, 0.015));
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+      }
+
+      .etichetta-numero {
+        margin: 0 0 16px;
+        font-size: 0.74rem;
+        font-weight: 600;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--testo-tenue);
+      }
+
+      .palla-wrap {
+        position: relative;
+        width: min(196px, 56vw);
+        aspect-ratio: 1;
+        margin: 0 auto;
+      }
+      .palla-wrap::after {
+        /* alone dorato dietro la pallina */
+        content: "";
+        position: absolute;
+        inset: -14%;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(201, 162, 75, 0.30), transparent 65%);
+        z-index: 0;
+      }
+
+      .palla {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(circle at 32% 26%, #fffdf4 0%, var(--crema) 42%, var(--crema-tenue) 78%, #d8c08d 100%);
+        border: 2px solid var(--oro);
+        box-shadow:
+          inset 0 0 0 6px rgba(201, 162, 75, 0.22),
+          inset 0 -14px 26px rgba(122, 84, 20, 0.28),
+          0 18px 34px rgba(0, 0, 0, 0.45);
+        color: var(--inchiostro);
+      }
+      .palla .numero {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-weight: 700;
+        font-size: clamp(4.6rem, 22vw, 6.4rem);
+        line-height: 1;
+        font-variant-numeric: lining-nums;
+        transform: translateY(-2px);
+      }
+      .palla.vuota .numero { color: rgba(58, 20, 32, 0.35); }
+
+      @keyframes rimbalzo {
+        0% { transform: scale(0.86); }
+        55% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+      }
+      .palla.pop { animation: rimbalzo 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+
+      @keyframes scintilla {
+        0% { opacity: 0; transform: translateY(0) scale(0.4) rotate(0deg); }
+        25% { opacity: 1; }
+        100% { opacity: 0; transform: translateY(-64px) scale(1.1) rotate(50deg); }
+      }
+      .scintilla {
+        position: absolute;
+        z-index: 2;
+        color: var(--oro-chiaro);
+        pointer-events: none;
+        animation: scintilla 0.9s ease-out forwards;
+      }
+
+      .soprannome {
+        min-height: 2.6em;
+        margin: 18px auto 0;
+        max-width: 22em;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-style: italic;
+        font-weight: 600;
+        font-size: 1.55rem;
+        line-height: 1.25;
+        color: var(--oro-pallido);
+      }
+      .soprannome .smorfia {
+        display: block;
+        margin-top: 3px;
+        font-family: "Jost", system-ui, sans-serif;
+        font-style: normal;
+        font-weight: 500;
+        font-size: 0.7rem;
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        color: var(--testo-tenue);
+      }
+
+      /* ---------- Conteggio e avanzamento ---------- */
+      .conteggio {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+      .dato {
+        min-width: 118px;
+        padding: 10px 16px 9px;
+        border: 1px solid rgba(201, 162, 75, 0.30);
+        border-radius: 12px;
+        background: rgba(43, 8, 16, 0.55);
+      }
+      .dato .valore {
+        display: block;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-weight: 700;
+        font-size: 1.9rem;
+        line-height: 1;
+        color: var(--crema);
+        font-variant-numeric: lining-nums;
+      }
+      .dato .nome {
+        display: block;
+        margin-top: 4px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--testo-tenue);
+      }
+
+      .avanzamento {
+        height: 6px;
+        margin: 16px 4px 0;
+        border-radius: 99px;
+        background: rgba(247, 236, 212, 0.14);
+        overflow: hidden;
+      }
+      .avanzamento .riempimento {
+        height: 100%;
+        width: 0%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, var(--oro), var(--oro-chiaro));
+        transition: width 0.5s ease;
+      }
+
+      /* ---------- Pulsante principale ---------- */
+      .btn-estrai {
+        display: block;
+        width: 100%;
+        margin-top: 22px;
+        min-height: 68px;
+        padding: 16px 20px;
+        border: 1px solid var(--oro-chiaro);
+        border-radius: 16px;
+        background: linear-gradient(180deg, #a3243c, var(--rosso-vivo) 55%, #701627);
+        color: #fff7e3;
+        font-family: "Jost", system-ui, sans-serif;
+        font-size: 1.22rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 247, 227, 0.35),
+          0 14px 28px rgba(0, 0, 0, 0.45);
+        transition: transform 0.08s ease, filter 0.15s ease, opacity 0.15s ease;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .btn-estrai:active:not(:disabled) { transform: scale(0.98); filter: brightness(1.1); }
+      .btn-estrai:disabled { opacity: 0.55; cursor: default; }
+      .btn-estrai:focus-visible,
+      .btn-secondario:focus-visible,
+      .btn-modale:focus-visible {
+        outline: 3px solid var(--oro-chiaro);
+        outline-offset: 3px;
+      }
+
+      .fine-partita {
+        margin: 14px 0 0;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-style: italic;
+        font-size: 1.3rem;
+        color: var(--oro-pallido);
+      }
+      .fine-partita[hidden] { display: none; }
+
+      /* ---------- Ultimi estratti ---------- */
+      .sezione { margin-top: 34px; }
+      .sezione-titolo {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 0 2px 12px;
+      }
+      .sezione-titolo h2 {
+        margin: 0;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-weight: 600;
+        font-size: 1.5rem;
+        color: var(--crema);
+      }
+      .sezione-titolo .nota {
+        font-size: 0.78rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--testo-tenue);
+        white-space: nowrap;
+      }
+
+      .ultimi {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-height: 46px;
+        align-items: center;
+      }
+      .ultimi .vuoto {
+        margin: 0;
+        font-size: 0.95rem;
+        color: var(--testo-tenue);
+        font-style: italic;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 1.15rem;
+      }
+      .chip {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-weight: 700;
+        font-size: 1.3rem;
+        font-variant-numeric: lining-nums;
+        color: var(--inchiostro);
+        background: radial-gradient(circle at 34% 28%, #fffdf4, var(--crema) 55%, var(--crema-tenue));
+        border: 1.5px solid var(--oro);
+      }
+      .chip.recente {
+        background: radial-gradient(circle at 34% 28%, #c2334e, var(--rosso-vivo) 60%, #701627);
+        border-color: var(--oro-chiaro);
+        color: #fff7e3;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      }
+      .chip.freccia {
+        width: auto;
+        height: auto;
+        background: none;
+        border: none;
+        color: var(--testo-tenue);
+        font-size: 1rem;
+      }
+
+      /* ---------- Tabellone ---------- */
+      .tabellone {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 5px;
+        padding: 14px;
+        border: 1px solid rgba(201, 162, 75, 0.35);
+        border-radius: 18px;
+        background:
+          linear-gradient(180deg, rgba(247, 236, 212, 0.06), rgba(247, 236, 212, 0.02));
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.30);
+      }
+      .cella {
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 162, 75, 0.28);
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-weight: 600;
+        font-size: clamp(0.95rem, 4.4vw, 1.3rem);
+        font-variant-numeric: lining-nums;
+        color: rgba(247, 236, 212, 0.42);
+        transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+      }
+      .cella.uscita {
+        color: var(--inchiostro);
+        font-weight: 700;
+        border-color: var(--oro);
+        background: radial-gradient(circle at 34% 28%, #fffdf4, var(--crema) 55%, var(--crema-tenue));
+      }
+      .cella.ultima {
+        color: #fff7e3;
+        border-color: var(--oro-chiaro);
+        background: radial-gradient(circle at 34% 28%, #c2334e, var(--rosso-vivo) 60%, #701627);
+        box-shadow: 0 0 0 2px rgba(236, 210, 143, 0.55), 0 6px 14px rgba(0, 0, 0, 0.4);
+        transform: scale(1.12);
+      }
+
+      .legenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        margin: 12px 4px 0;
+        font-size: 0.85rem;
+        color: var(--testo-tenue);
+      }
+      .legenda span { display: inline-flex; align-items: center; gap: 7px; }
+      .legenda i {
+        width: 14px; height: 14px; border-radius: 50%;
+        border: 1px solid var(--oro);
+        display: inline-block;
+      }
+      .legenda .pallino-ultimo { background: var(--rosso-vivo); border-color: var(--oro-chiaro); }
+      .legenda .pallino-uscito { background: var(--crema); }
+      .legenda .pallino-attesa { background: transparent; border-color: rgba(201, 162, 75, 0.4); }
+
+      /* ---------- Azioni secondarie ---------- */
+      .azioni {
+        display: flex;
+        gap: 12px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+      }
+      .btn-secondario {
+        flex: 1 1 160px;
+        min-height: 54px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(201, 162, 75, 0.55);
+        background: rgba(43, 8, 16, 0.5);
+        color: var(--oro-pallido);
+        font-family: "Jost", system-ui, sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        transition: background 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+        touch-action: manipulation;
+      }
+      .btn-secondario:active:not(:disabled) { transform: scale(0.98); background: rgba(140, 29, 47, 0.45); }
+      .btn-secondario:disabled { opacity: 0.4; cursor: default; }
+
+      .promemoria {
+        margin: 22px 6px 0;
+        text-align: center;
+        font-size: 0.86rem;
+        line-height: 1.5;
+        color: var(--testo-tenue);
+      }
+
+      /* ---------- Modale di conferma ---------- */
+      .velo {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        padding: 22px;
+        background: rgba(18, 3, 7, 0.72);
+        backdrop-filter: blur(3px);
+      }
+      .velo[hidden] { display: none; }
+      .modale {
+        width: 100%;
+        max-width: 400px;
+        padding: 28px 24px 22px;
+        text-align: center;
+        border: 1px solid var(--oro);
+        border-radius: 18px;
+        background: linear-gradient(180deg, #4a0f18, #330a12);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+      }
+      .modale h2 {
+        margin: 0 0 8px;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-weight: 600;
+        font-size: 1.9rem;
+        color: var(--crema);
+      }
+      .modale p {
+        margin: 0 0 22px;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: var(--testo-tenue);
+      }
+      .modale-azioni { display: flex; gap: 10px; }
+      .btn-modale {
+        flex: 1;
+        min-height: 54px;
+        padding: 12px 10px;
+        border-radius: 13px;
+        font-family: "Jost", system-ui, sans-serif;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: transform 0.08s ease, filter 0.15s ease;
+      }
+      .btn-modale:active { transform: scale(0.98); }
+      .btn-annulla {
+        border: 1px solid rgba(201, 162, 75, 0.55);
+        background: transparent;
+        color: var(--oro-pallido);
+      }
+      .btn-conferma {
+        border: 1px solid var(--oro-chiaro);
+        background: linear-gradient(180deg, #a3243c, var(--rosso-vivo) 55%, #701627);
+        color: #fff7e3;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px; height: 1px;
+        margin: -1px; padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (min-width: 720px) {
+        .pagina { padding-top: 44px; }
+        .tabellone { gap: 7px; padding: 18px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .palla.pop, .scintilla { animation: none; }
+        .avanzamento .riempimento, .cella { transition: none; }
+      }
+      /* ══════════ CARTELLE ══════════ */
+      .cartelle-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+      .campo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid rgba(201, 162, 75, 0.32);
+        border-radius: 999px;
+        padding: 7px 16px;
+        background: rgba(43, 8, 16, 0.4);
+      }
+      .campo label {
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--testo-tenue);
+      }
+      .campo select {
+        background: transparent;
+        border: 0;
+        color: var(--oro-pallido);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 2px 4px;
+        cursor: pointer;
+      }
+      .campo select option { background: #2b0810; color: #f4e3b2; }
+      .btn-oro {
+        appearance: none;
+        border: 1px solid var(--oro);
+        border-radius: 999px;
+        padding: 11px 22px;
+        background: linear-gradient(180deg, var(--oro-chiaro), var(--oro));
+        color: #3a1420;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.2s ease;
+        box-shadow: 0 10px 24px -14px rgba(201, 162, 75, 0.9);
+      }
+      .btn-oro:active { transform: translateY(1px); }
+      .btn-oro:focus-visible { outline: 2px solid var(--oro-pallido); outline-offset: 3px; }
+
+      .cartelle {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      @media (min-width: 760px) {
+        .cartelle { grid-template-columns: 1fr 1fr; }
+      }
+      .cartella-box {
+        background: var(--crema);
+        color: var(--inchiostro);
+        border: 1px solid var(--oro);
+        border-radius: 12px;
+        padding: 12px 12px 10px;
+        box-shadow: 0 22px 46px -30px rgba(0, 0, 0, 0.9);
+      }
+      .cartella-testa {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .cartella-testa .nome {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--rosso);
+      }
+      .cartella-testa .num {
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #8a6a3a;
+        white-space: nowrap;
+      }
+      table.cartella {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        border: 1px solid rgba(140, 29, 47, 0.28);
+      }
+      table.cartella td {
+        border: 1px solid rgba(140, 29, 47, 0.2);
+        height: 40px;
+        text-align: center;
+        vertical-align: middle;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 20px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--inchiostro);
+      }
+      table.cartella td.vuota { background: rgba(201, 162, 75, 0.13); }
+      .cartella-piede {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 8px;
+      }
+      .btn-mini {
+        appearance: none;
+        border: 1px solid rgba(140, 29, 47, 0.35);
+        background: rgba(140, 29, 47, 0.07);
+        color: var(--rosso-vivo);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .btn-mini:active { transform: translateY(1px); }
+      .nota-sicurezza {
+        margin: 22px 0 0;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: rgba(217, 195, 154, 0.55);
+        text-align: center;
+      }
+
+      /* Protezione: nessuna selezione, nessun trascinamento */
+      body {
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      #schermo-protezione {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 32px;
+        text-align: center;
+        background: rgba(20, 4, 9, 0.97);
+        color: var(--crema);
+        font-family: "Jost", system-ui, sans-serif;
+      }
+      #schermo-protezione[hidden] { display: none; }
+      #schermo-protezione .lucchetto { font-size: 30px; }
+      #schermo-protezione h2 {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--oro-pallido);
+        margin: 0;
+      }
+      #schermo-protezione p {
+        margin: 0;
+        max-width: 32ch;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--testo-tenue);
+      }
+      #avviso-protezione {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%) translateY(14px);
+        z-index: 100000;
+        background: rgba(43, 8, 16, 0.97);
+        border: 1px solid rgba(201, 162, 75, 0.45);
+        color: var(--crema-tenue);
+        border-radius: 999px;
+        padding: 10px 20px;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        max-width: calc(100vw - 32px);
+        text-align: center;
+      }
+      #avviso-protezione.visibile {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      @media print {
+        body { background: #fff; }
+        .pagina > *:not(.sezione-cartelle) { display: none !important; }
+        .pagina { padding: 0; max-width: none; }
+        .sezione-cartelle { margin: 0; padding: 0; border: 0; background: none; }
+        .cartelle-toolbar,
+        .cartella-piede,
+        .nota-sicurezza,
+        .sezione-cartelle .sezione-titolo { display: none !important; }
+        .cartelle { grid-template-columns: 1fr 1fr; gap: 8mm; }
+        .cartella-box { break-inside: avoid; box-shadow: none; }
+        @page { size: A4; margin: 12mm; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="schermo-protezione" hidden>
+      <span class="lucchetto" aria-hidden="true">&#128274;</span>
+      <h2>Contenuto protetto</h2>
+      <p>Gli strumenti di sviluppo sono disattivati: chiudi il pannello per continuare a giocare.</p>
+    </div>
+    <div id="avviso-protezione" role="status" aria-live="polite"></div>
+    <script>
+      /* Livello di protezione: gira per primo, prima di ogni altra logica. */
+      (function () {
+        "use strict";
+        try {
+          var radice = document.documentElement;
+          var schermo = null;
+          var avvisoEl = null;
+          var timerAvviso = null;
+
+          function avviso(testo) {
+            try {
+              if (!avvisoEl) return;
+              avvisoEl.textContent = testo;
+              avvisoEl.classList.add("visibile");
+              if (timerAvviso) clearTimeout(timerAvviso);
+              timerAvviso = setTimeout(function () {
+                avvisoEl.classList.remove("visibile");
+              }, 3000);
+            } catch (e) {}
+          }
+
+          /* 1. Blocco del menu contestuale e del trascinamento */
+          document.addEventListener("contextmenu", function (e) { e.preventDefault(); }, true);
+          document.addEventListener("dragstart", function (e) { e.preventDefault(); }, true);
+          document.addEventListener("selectstart", function (e) {
+            var t = e.target;
+            if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+            e.preventDefault();
+          }, true);
+
+          /* 2. Blocco delle scorciatoie degli strumenti di sviluppo */
+          document.addEventListener("keydown", function (e) {
+            try {
+              var k = String(e.key || "").toLowerCase();
+              var cmd = e.ctrlKey || e.metaKey;
+              var bloccato =
+                e.key === "F12" ||
+                (cmd && e.shiftKey && (k === "i" || k === "j" || k === "c" || k === "k")) ||
+                (cmd && (k === "u" || k === "s")) ||
+                (e.metaKey && e.altKey && (k === "i" || k === "j" || k === "c"));
+              if (bloccato) {
+                e.preventDefault();
+                e.stopPropagation();
+                avviso("Scorciatoia disattivata: l'applicazione è protetta.");
+              }
+            } catch (errore) {}
+          }, true);
+
+          /* 3. Rilevamento del pannello sviluppatori aperto */
+          function controllaStrumenti() {
+            try {
+              var dw = Math.abs(window.outerWidth - window.innerWidth);
+              var dh = Math.abs(window.outerHeight - window.innerHeight);
+              var aperto = dw > 260 || dh > 320;
+              if (aperto) {
+                radice.classList.add("devtools-aperto");
+                if (schermo) schermo.hidden = false;
+              } else {
+                radice.classList.remove("devtools-aperto");
+                if (schermo) schermo.hidden = true;
+              }
+            } catch (e) {}
+          }
+
+          /* 4. Integrità del DOM: nessuno script o frame iniettato */
+          function sorveglia() {
+            try {
+              var osservatore = new MutationObserver(function (elenco) {
+                for (var i = 0; i < elenco.length; i++) {
+                  var nodi = elenco[i].addedNodes;
+                  for (var j = 0; j < nodi.length; j++) {
+                    var n = nodi[j];
+                    if (n && n.nodeType === 1 && (n.tagName === "SCRIPT" || n.tagName === "IFRAME" || n.tagName === "OBJECT" || n.tagName === "EMBED")) {
+                      n.remove();
+                      avviso("Elemento esterno bloccato.");
+                    }
+                  }
+                }
+              });
+              osservatore.observe(radice, { childList: true, subtree: true });
+            } catch (e) {}
+          }
+
+          /* 5. Nessuna incorporazione in altre pagine */
+          function antiFrame() {
+            try {
+              if (window.top !== window.self) {
+                window.top.location = window.self.location.href;
+              }
+            } catch (e) {
+              if (document.body) document.body.innerHTML = "";
+            }
+          }
+
+          document.addEventListener("DOMContentLoaded", function () {
+            try {
+              schermo = document.getElementById("schermo-protezione");
+              avvisoEl = document.getElementById("avviso-protezione");
+              antiFrame();
+              sorveglia();
+              setInterval(controllaStrumenti, 1200);
+            } catch (e) {}
+          });
+        } catch (erroreGlobale) {}
+      })();
+    </script>
+
+
+    <main class="pagina">
+      <header class="intestazione">
+        <div class="ghirlanda" aria-hidden="true">
+          <span class="linea"></span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 1.8l2.5 6.6 7 .6-5.3 4.6 1.6 6.9L12 16.7l-5.8 3.8 1.6-6.9L2.5 9l7-.6z"/>
+          </svg>
+          <span class="linea"></span>
+        </div>
+        <p class="soprattitolo">La vigilia, in famiglia</p>
+        <h1>Tombola <em>di Natale</em></h1>
+        <p class="sottotitolo">Chi chiama i numeri tiene il tabellone: estrai, annuncia, segna.</p>
+      </header>
+
+      <section class="palco" aria-label="Estrazione">
+        <p class="etichetta-numero" id="etichetta-numero">Pronti a cominciare?</p>
+
+        <div class="palla-wrap" id="palla-wrap">
+          <div class="palla vuota" id="palla">
+            <span class="numero" id="numero-grande">?</span>
+          </div>
+        </div>
+
+        <p class="soprannome" id="soprannome">
+          Il primo numero vi aspetta&hellip;
+        </p>
+
+        <div class="conteggio" aria-label="Conteggio dei numeri">
+          <div class="dato">
+            <span class="valore" id="conteggio-estratti">0</span>
+            <span class="nome">Estratti</span>
+          </div>
+          <div class="dato">
+            <span class="valore" id="conteggio-mancanti">90</span>
+            <span class="nome">Ne mancano</span>
+          </div>
+        </div>
+
+        <div class="avanzamento" aria-hidden="true">
+          <div class="riempimento" id="riempimento"></div>
+        </div>
+
+        <button class="btn-estrai" id="btn-estrai" type="button">Estrai un numero</button>
+        <p class="fine-partita" id="fine-partita" hidden>
+          Tabellone completo: sono usciti tutti e 90. Buona tombola a tutti!
+        </p>
+      </section>
+
+      <section class="sezione" aria-label="Ultimi numeri estratti">
+        <div class="sezione-titolo">
+          <h2>Ultimi estratti</h2>
+          <span class="nota">Dal più recente</span>
+        </div>
+        <div class="ultimi" id="ultimi">
+          <p class="vuoto">Ancora nessun numero: la partita deve iniziare.</p>
+        </div>
+      </section>
+
+      <section class="sezione" aria-label="Tabellone">
+        <div class="sezione-titolo">
+          <h2>Tabellone</h2>
+          <span class="nota">1 &ndash; 90</span>
+        </div>
+        <div class="tabellone" id="tabellone" role="img" aria-label="Tabellone dei numeri da 1 a 90, con quelli già estratti evidenziati"></div>
+        <div class="legenda" aria-hidden="true">
+          <span><i class="pallino-ultimo"></i> Ultimo uscito</span>
+          <span><i class="pallino-uscito"></i> Già estratto</span>
+          <span><i class="pallino-attesa"></i> In attesa</span>
+        </div>
+      </section>
+
+      <div class="azioni">
+        <button class="btn-secondario" id="btn-annulla-ultimo" type="button" disabled>Annulla ultimo</button>
+        <button class="btn-secondario" id="btn-nuova" type="button">Nuova partita</button>
+      </div>
+
+      <section class="sezione sezione-cartelle" id="sezione-cartelle" aria-label="Cartelle della tombola">
+        <div class="sezione-titolo">
+          <h2>Cartelle</h2>
+          <span class="nota">15 numeri &middot; 5 per riga</span>
+        </div>
+
+        <div class="cartelle-toolbar">
+          <div class="campo">
+            <label for="num-cartelle">Quante</label>
+            <select id="num-cartelle">
+              <option value="2">2 cartelle</option>
+              <option value="4">4 cartelle</option>
+              <option value="6" selected>6 cartelle</option>
+              <option value="8">8 cartelle</option>
+              <option value="12">12 cartelle</option>
+            </select>
+          </div>
+          <button class="btn-oro" id="btn-genera-cartelle" type="button">Genera cartelle</button>
+          <button class="btn-secondario" id="btn-scarica-foglio" type="button">Scarica PNG</button>
+          <button class="btn-secondario" id="btn-stampa" type="button">Stampa / PDF</button>
+        </div>
+
+        <div class="cartelle" id="cartelle"></div>
+      </section>
+
+      <p class="nota-sicurezza">Applicazione protetta &middot; modifica e strumenti di sviluppo disattivati</p>
+
+      <p class="promemoria">
+        La partita vive in questa pagina: finché non la ricarichi, i numeri restano segnati.
+        Buona vigilia e che vinca il più fortunato!
+      </p>
+
+      <p class="sr-only" role="status" aria-live="polite" id="annuncio"></p>
+    </main>
+
+    <div class="velo" id="velo" hidden>
+      <div class="modale" role="dialog" aria-modal="true" aria-labelledby="modale-titolo" aria-describedby="modale-testo">
+        <h2 id="modale-titolo">Ricominciamo da capo?</h2>
+        <p id="modale-testo">Tutti i numeri estratti verranno azzerati e il tabellone tornerà vuoto.</p>
+        <div class="modale-azioni">
+          <button class="btn-modale btn-annulla" id="btn-modale-annulla" type="button">Annulla</button>
+          <button class="btn-modale btn-conferma" id="btn-modale-conferma" type="button">Sì, nuova partita</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* Soprannomi tradizionali della smorfia napoletana (una selezione,
+           in italiano). Chi non è in elenco esce senza soprannome. */
+        var SMORFIA = {
+          1: "L'Italia",
+          2: "La bambina",
+          3: "La gatta",
+          4: "Il maiale",
+          5: "La mano",
+          7: "Il vaso",
+          8: "La Madonna",
+          9: "La figliolanza",
+          10: "I fagioli",
+          11: "I topolini",
+          12: "I soldati",
+          13: "Sant'Antonio",
+          14: "L'ubriaco",
+          15: "Il ragazzo",
+          17: "La disgrazia",
+          18: "Il sangue",
+          19: "La risata",
+          20: "La festa",
+          22: "Il pazzo",
+          24: "Le guardie",
+          25: "Natale",
+          26: "Nanninella",
+          32: "Il capitone",
+          33: "Gli anni di Cristo",
+          34: "La testa",
+          35: "L'uccello",
+          37: "Il monaco",
+          42: "Il caffè",
+          45: "Il vino buono",
+          46: "I soldi",
+          47: "Il morto che parla",
+          50: "Il pane",
+          51: "Il giardino",
+          52: "La mamma",
+          53: "Il vecchio",
+          54: "Il cappello",
+          55: "La musica",
+          56: "La caduta",
+          58: "Il regalo",
+          63: "La sposa",
+          65: "Il pianto",
+          66: "Le due zitelle",
+          70: "Il palazzo",
+          72: "La meraviglia",
+          74: "La grotta",
+          75: "Pulcinella",
+          76: "La fontana",
+          77: "Le gambe delle donne",
+          78: "La bella ragazza",
+          79: "Il ladro",
+          80: "La bocca",
+          81: "I fiori",
+          82: "La tavola imbandita",
+          84: "La chiesa",
+          86: "La bottega",
+          88: "I caciocavalli",
+          89: "La vecchia",
+          90: "La paura"
+        };
+
+        var TOTALE = 90;
+        var estratti = [];           /* in ordine di uscita */
+        var inEstrazione = false;
+        var motoRidotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        var palla = document.getElementById("palla");
+        var pallaWrap = document.getElementById("palla-wrap");
+        var numeroGrande = document.getElementById("numero-grande");
+        var soprannome = document.getElementById("soprannome");
+        var etichetta = document.getElementById("etichetta-numero");
+        var btnEstrai = document.getElementById("btn-estrai");
+        var btnAnnullaUltimo = document.getElementById("btn-annulla-ultimo");
+        var btnNuova = document.getElementById("btn-nuova");
+        var ultimi = document.getElementById("ultimi");
+        var tabellone = document.getElementById("tabellone");
+        var conteggioEstratti = document.getElementById("conteggio-estratti");
+        var conteggioMancanti = document.getElementById("conteggio-mancanti");
+        var riempimento = document.getElementById("riempimento");
+        var finePartita = document.getElementById("fine-partita");
+        var annuncio = document.getElementById("annuncio");
+        var velo = document.getElementById("velo");
+        var btnModaleAnnulla = document.getElementById("btn-modale-annulla");
+        var btnModaleConferma = document.getElementById("btn-modale-conferma");
+
+        /* Costruzione del tabellone 1-90 */
+        var celle = {};
+        for (var n = 1; n <= TOTALE; n++) {
+          var cella = document.createElement("div");
+          cella.className = "cella";
+          cella.textContent = n;
+          tabellone.appendChild(cella);
+          celle[n] = cella;
+        }
+
+        function rimasti() {
+          var usciti = {};
+          estratti.forEach(function (x) { usciti[x] = true; });
+          var lista = [];
+          for (var i = 1; i <= TOTALE; i++) {
+            if (!usciti[i]) lista.push(i);
+          }
+          return lista;
+        }
+
+        function mostraSoprannome(numero) {
+          var nome = SMORFIA[numero];
+          if (nome) {
+            soprannome.innerHTML = "";
+            soprannome.appendChild(document.createTextNode("«" + nome + "»"));
+            var tag = document.createElement("span");
+            tag.className = "smorfia";
+            tag.textContent = "Dalla smorfia napoletana";
+            soprannome.appendChild(tag);
+          } else {
+            soprannome.textContent = "Niente soprannome stavolta: lo annuncia la fortuna.";
+          }
+        }
+
+        function scintille() {
+          if (motoRidotto) return;
+          for (var i = 0; i < 7; i++) {
+            var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            s.setAttribute("viewBox", "0 0 24 24");
+            s.setAttribute("width", String(10 + Math.round(Math.random() * 10)));
+            s.setAttribute("height", "20");
+            s.setAttribute("fill", "currentColor");
+            s.setAttribute("class", "scintilla");
+            s.setAttribute("aria-hidden", "true");
+            var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("d", "M12 1.8l2.5 6.6 7 .6-5.3 4.6 1.6 6.9L12 16.7l-5.8 3.8 1.6-6.9L2.5 9l7-.6z");
+            s.appendChild(path);
+            s.style.left = (8 + Math.random() * 84) + "%";
+            s.style.top = (30 + Math.random() * 45) + "%";
+            s.style.animationDelay = (Math.random() * 0.25) + "s";
+            pallaWrap.appendChild(s);
+            (function (el) {
+              setTimeout(function () { el.remove(); }, 1300);
+            })(s);
+          }
+        }
+
+        function aggiorna() {
+          var ultimo = estratti.length ? estratti[estratti.length - 1] : null;
+          var mancano = TOTALE - estratti.length;
+
+          conteggioEstratti.textContent = estratti.length;
+          conteggioMancanti.textContent = mancano;
+          riempimento.style.width = (estratti.length / TOTALE * 100) + "%";
+
+          /* Tabellone */
+          var usciti = {};
+          estratti.forEach(function (x) { usciti[x] = true; });
+          for (var i = 1; i <= TOTALE; i++) {
+            celle[i].className = "cella" +
+              (usciti[i] ? " uscita" : "") +
+              (i === ultimo ? " ultima" : "");
+          }
+
+          /* Ultimi estratti, dal più recente (al massimo 10) */
+          ultimi.innerHTML = "";
+          if (!estratti.length) {
+            var vuoto = document.createElement("p");
+            vuoto.className = "vuoto";
+            vuoto.textContent = "Ancora nessun numero: la partita deve iniziare.";
+            ultimi.appendChild(vuoto);
+          } else {
+            var recenti = estratti.slice(-10).reverse();
+            recenti.forEach(function (numero, indice) {
+              if (indice > 0) {
+                var freccia = document.createElement("span");
+                freccia.className = "chip freccia";
+                freccia.setAttribute("aria-hidden", "true");
+                freccia.textContent = "›";
+                ultimi.appendChild(freccia);
+              }
+              var chip = document.createElement("span");
+              chip.className = "chip" + (indice === 0 ? " recente" : "");
+              chip.textContent = numero;
+              ultimi.appendChild(chip);
+            });
+          }
+
+          btnAnnullaUltimo.disabled = !estratti.length || inEstrazione;
+          btnEstrai.disabled = inEstrazione || mancano === 0;
+          finePartita.hidden = mancano !== 0;
+          if (mancano === 0) {
+            btnEstrai.textContent = "Numeri finiti";
+          } else if (!inEstrazione) {
+            btnEstrai.textContent = estratti.length ? "Estrai un altro numero" : "Estrai un numero";
+          }
+        }
+
+        function presentaNumero(numero) {
+          palla.classList.remove("vuota");
+          numeroGrande.textContent = numero;
+          etichetta.textContent = "È uscito il numero";
+          mostraSoprannome(numero);
+          palla.classList.remove("pop");
+          /* riavvia l'animazione */
+          void palla.offsetWidth;
+          palla.classList.add("pop");
+          scintille();
+          var nome = SMORFIA[numero];
+          annuncio.textContent = "Estratto il numero " + numero + (nome ? ", " + nome : "") +
+            ". Ne mancano " + (TOTALE - estratti.length) + ".";
+        }
+
+        function estrai() {
+          if (inEstrazione) return;
+          var pool = rimasti();
+          if (!pool.length) return;
+
+          var scelto = pool[Math.floor(Math.random() * pool.length)];
+          inEstrazione = true;
+          btnEstrai.disabled = true;
+          btnEstrai.textContent = "Mescolo le palline…";
+          btnAnnullaUltimo.disabled = true;
+          etichetta.textContent = "Estrazione in corso…";
+          palla.classList.remove("vuota");
+
+          function concludi() {
+            estratti.push(scelto);
+            inEstrazione = false;
+            presentaNumero(scelto);
+            aggiorna();
+            if (navigator.vibrate) navigator.vibrate(12);
+          }
+
+          if (motoRidotto || pool.length === 1) {
+            concludi();
+            return;
+          }
+
+          /* Breve rullo di numeri prima di fermarsi su quello estratto */
+          var passi = 0;
+          var totalePassi = 9;
+          var timer = setInterval(function () {
+            passi++;
+            if (passi >= totalePassi) {
+              clearInterval(timer);
+              concludi();
+            } else {
+              numeroGrande.textContent = pool[Math.floor(Math.random() * pool.length)];
+            }
+          }, 65);
+        }
+
+        function annullaUltimo() {
+          if (inEstrazione || !estratti.length) return;
+          estratti.pop();
+          if (estratti.length) {
+            var precedente = estratti[estratti.length - 1];
+            numeroGrande.textContent = precedente;
+            etichetta.textContent = "È uscito il numero";
+            mostraSoprannome(precedente);
+            annuncio.textContent = "Ultimo numero annullato. Ora l'ultimo estratto è il " + precedente + ".";
+          } else {
+            palla.classList.add("vuota");
+            numeroGrande.textContent = "?";
+            etichetta.textContent = "Pronti a cominciare?";
+            soprannome.textContent = "Il primo numero vi aspetta…";
+            annuncio.textContent = "Ultimo numero annullato. Tabellone vuoto.";
+          }
+          aggiorna();
+        }
+
+        function nuovaPartita() {
+          estratti = [];
+          inEstrazione = false;
+          palla.classList.add("vuota");
+          palla.classList.remove("pop");
+          numeroGrande.textContent = "?";
+          etichetta.textContent = "Pronti a cominciare?";
+          soprannome.textContent = "Il primo numero vi aspetta…";
+          annuncio.textContent = "Nuova partita: tabellone azzerato.";
+          aggiorna();
+        }
+
+        /* Modale di conferma per la nuova partita */
+        function apriModale() {
+          if (!estratti.length) {
+            /* Niente da perdere: si ricomincia senza chiedere */
+            nuovaPartita();
+            return;
+          }
+          velo.hidden = false;
+          btnModaleAnnulla.focus();
+        }
+        function chiudiModale() {
+          velo.hidden = true;
+          btnNuova.focus();
+        }
+
+        btnEstrai.addEventListener("click", estrai);
+        btnAnnullaUltimo.addEventListener("click", annullaUltimo);
+        btnNuova.addEventListener("click", apriModale);
+        btnModaleAnnulla.addEventListener("click", chiudiModale);
+        btnModaleConferma.addEventListener("click", function () {
+          velo.hidden = true;
+          nuovaPartita();
+          btnEstrai.focus();
+        });
+        velo.addEventListener("click", function (evento) {
+          if (evento.target === velo) chiudiModale();
+        });
+        document.addEventListener("keydown", function (evento) {
+          if (evento.key === "Escape" && !velo.hidden) chiudiModale();
+        });
+
+        aggiorna();
+      })();
+    </script>
+    <script>
+      /* Cartelle della tombola: generazione, disegno e download. */
+      (function () {
+        "use strict";
+        try {
+          var SCALA = 2;
+          var LARG = 560, ALT = 250, GAP = 26, MARGINE = 36, TITOLO = 46;
+
+          var elCartelle = document.getElementById("cartelle");
+          var selQuante = document.getElementById("num-cartelle");
+          var btnGenera = document.getElementById("btn-genera-cartelle");
+          var btnScarica = document.getElementById("btn-scarica-foglio");
+          var btnStampa = document.getElementById("btn-stampa");
+          var avvisoEl = document.getElementById("avviso-protezione");
+          var timerAvviso = null;
+          var cartelle = [];
+
+          function avviso(testo) {
+            try {
+              if (!avvisoEl) return;
+              avvisoEl.textContent = testo;
+              avvisoEl.classList.add("visibile");
+              if (timerAvviso) clearTimeout(timerAvviso);
+              timerAvviso = setTimeout(function () {
+                avvisoEl.classList.remove("visibile");
+              }, 3000);
+            } catch (e) {}
+          }
+
+          /* ── generazione ─────────────────────────────────────────── */
+          function intervallo(colonna) {
+            if (colonna === 0) return [1, 9];
+            if (colonna === 8) return [80, 90];
+            return [colonna * 10, colonna * 10 + 9];
+          }
+
+          function mischia(a) {
+            for (var i = a.length - 1; i > 0; i--) {
+              var j = Math.floor(Math.random() * (i + 1));
+              var t = a[i]; a[i] = a[j]; a[j] = t;
+            }
+            return a;
+          }
+
+          function conteggiColonne() {
+            var c = [1, 1, 1, 1, 1, 1, 1, 1, 1];
+            var extra = 6;
+            var guardia = 0;
+            while (extra > 0 && guardia < 500) {
+              guardia++;
+              var j = Math.floor(Math.random() * 9);
+              if (c[j] < 3) { c[j]++; extra--; }
+            }
+            return c;
+          }
+
+          function combinazioni(k) {
+            if (k === 1) return [[0], [1], [2]];
+            if (k === 2) return [[0, 1], [0, 2], [1, 2]];
+            return [[0, 1, 2]];
+          }
+
+          function occupazione(conteggi) {
+            var capacita = [5, 5, 5];
+            var scelte = new Array(9);
+            function prova(col) {
+              if (col === 9) return capacita[0] === 0 && capacita[1] === 0 && capacita[2] === 0;
+              var opzioni = mischia(combinazioni(conteggi[col]).slice());
+              for (var i = 0; i < opzioni.length; i++) {
+                var op = opzioni[i];
+                var ok = true;
+                for (var j = 0; j < op.length; j++) {
+                  if (capacita[op[j]] <= 0) { ok = false; break; }
+                }
+                if (!ok) continue;
+                for (var j2 = 0; j2 < op.length; j2++) capacita[op[j2]]--;
+                scelte[col] = op;
+                if (prova(col + 1)) return true;
+                for (var j3 = 0; j3 < op.length; j3++) capacita[op[j3]]++;
+              }
+              return false;
+            }
+            return prova(0) ? scelte : null;
+          }
+
+          function generaCartella() {
+            for (var tentativo = 0; tentativo < 300; tentativo++) {
+              var conteggi = conteggiColonne();
+              var occ = occupazione(conteggi);
+              if (!occ) continue;
+
+              var righe = [[], [], []];
+              for (var col = 0; col < 9; col++) {
+                var rng = intervallo(col);
+                var pool = [];
+                for (var n = rng[0]; n <= rng[1]; n++) pool.push(n);
+                mischia(pool);
+                var scelti = pool.slice(0, conteggi[col]).sort(function (a, b) { return a - b; });
+                var righeOcc = occ[col].slice().sort(function (a, b) { return a - b; });
+                for (var k = 0; k < scelti.length; k++) righe[righeOcc[k]][col] = scelti[k];
+              }
+
+              var valida = true, totale = 0, usati = {};
+              for (var r = 0; r < 3; r++) {
+                var inRiga = 0;
+                for (var c = 0; c < 9; c++) {
+                  var valore = righe[r][c];
+                  if (valore) {
+                    inRiga++;
+                    if (usati[valore]) { valida = false; }
+                    usati[valore] = true;
+                  }
+                }
+                if (inRiga !== 5) valida = false;
+                totale += inRiga;
+              }
+              if (!valida || totale !== 15) continue;
+              return righe;
+            }
+            return null;
+          }
+
+          function firmaDi(righe) {
+            var pezzi = [];
+            for (var r = 0; r < 3; r++) {
+              for (var c = 0; c < 9; c++) {
+                if (righe[r][c]) pezzi.push(righe[r][c]);
+              }
+            }
+            return pezzi.join("-");
+          }
+
+          function generaTutte() {
+            try {
+              var quante = parseInt(selQuante.value, 10) || 6;
+              var lista = [], firme = {}, tentativi = 0;
+              while (lista.length < quante && tentativi < quante * 80) {
+                tentativi++;
+                var carta = generaCartella();
+                if (!carta) continue;
+                var firma = firmaDi(carta);
+                if (firme[firma]) continue;
+                firme[firma] = true;
+                lista.push(carta);
+              }
+              cartelle = lista;
+              disegna();
+              avviso("Cartelle pronte: " + lista.length + ".");
+            } catch (e) {
+              avviso("Non riesco a generare le cartelle.");
+            }
+          }
+
+          /* ── disegno a schermo ───────────────────────────────────── */
+          function disegna() {
+            try {
+              var html = "";
+              for (var i = 0; i < cartelle.length; i++) {
+                var righe = cartelle[i];
+                html += '<div class="cartella-box"><div class="cartella-testa">' +
+                          '<span class="nome">Tombola di Natale</span>' +
+                          '<span class="num">Cartella n. ' + (i + 1) + '</span>' +
+                        '</div>' +
+                        '<table class="cartella"><tbody>';
+                for (var r = 0; r < 3; r++) {
+                  html += "<tr>";
+                  for (var c = 0; c < 9; c++) {
+                    var numero = righe[r][c];
+                    html += numero ? "<td>" + numero + "</td>" : '<td class="vuota"></td>';
+                  }
+                  html += "</tr>";
+                }
+                html += '</tbody></table>' +
+                        '<div class="cartella-piede">' +
+                          '<button class="btn-mini" type="button" data-scarica="' + i + '">Scarica PNG</button>' +
+                        '</div></div>';
+              }
+              elCartelle.innerHTML = html;
+            } catch (e) {}
+          }
+
+          /* ── disegno su tela ─────────────────────────────────────── */
+          function arrotondato(ctx, x, y, w, h, r) {
+            try {
+              if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+            } catch (e) {}
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+          }
+
+          function disegnaCarta(ctx, righe, x, y, indice) {
+            ctx.save();
+
+            ctx.fillStyle = "#f7ecd4";
+            ctx.strokeStyle = "#c9a24b";
+            ctx.lineWidth = 1.6;
+            arrotondato(ctx, x, y, LARG, ALT, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#8c1d2f";
+            ctx.font = '700 17px "Cormorant Garamond", Georgia, serif';
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText("TOMBOLA DI NATALE", x + 18, y + 26);
+
+            ctx.fillStyle = "#8a6a3a";
+            ctx.font = '600 11px "Jost", system-ui, sans-serif';
+            ctx.textAlign = "right";
+            ctx.fillText("CARTELLA N. " + (indice + 1), x + LARG - 18, y + 26);
+
+            var gx = x + 16, gy = y + 44, gw = LARG - 32, gh = ALT - 60;
+            var cw = gw / 9, ch = gh / 3;
+
+            ctx.fillStyle = "rgba(201,162,75,0.13)";
+            for (var r = 0; r < 3; r++) {
+              for (var c = 0; c < 9; c++) {
+                if (!righe[r][c]) ctx.fillRect(gx + c * cw + 0.8, gy + r * ch + 0.8, cw - 1.6, ch - 1.6);
+              }
+            }
+
+            ctx.strokeStyle = "rgba(140,29,47,0.32)";
+            ctx.lineWidth = 1;
+            for (var i = 0; i <= 9; i++) {
+              ctx.beginPath();
+              ctx.moveTo(gx + i * cw, gy);
+              ctx.lineTo(gx + i * cw, gy + gh);
+              ctx.stroke();
+            }
+            for (var j = 0; j <= 3; j++) {
+              ctx.beginPath();
+              ctx.moveTo(gx, gy + j * ch);
+              ctx.lineTo(gx + gw, gy + j * ch);
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = "#3a1420";
+            ctx.font = '600 24px "Cormorant Garamond", Georgia, serif';
+            ctx.textAlign = "center";
+            for (var r2 = 0; r2 < 3; r2++) {
+              for (var c2 = 0; c2 < 9; c2++) {
+                var numero = righe[r2][c2];
+                if (numero) {
+                  ctx.fillText(String(numero), gx + c2 * cw + cw / 2, gy + r2 * ch + ch / 2 + 1);
+                }
+              }
+            }
+            ctx.restore();
+          }
+
+          function creaFoglio(lista) {
+            var perRiga = lista.length > 1 ? 2 : 1;
+            var righeN = Math.ceil(lista.length / perRiga);
+            var larghezza = MARGINE * 2 + perRiga * LARG + (perRiga - 1) * GAP;
+            var altezza = MARGINE * 2 + TITOLO + righeN * ALT + (righeN - 1) * GAP;
+
+            var tela = document.createElement("canvas");
+            tela.width = larghezza * SCALA;
+            tela.height = altezza * SCALA;
+            var ctx = tela.getContext("2d");
+            ctx.scale(SCALA, SCALA);
+
+            ctx.fillStyle = "#2b0810";
+            ctx.fillRect(0, 0, larghezza, altezza);
+
+            ctx.fillStyle = "#ecd28f";
+            ctx.font = '700 22px "Cormorant Garamond", Georgia, serif';
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("TOMBOLA DI NATALE \u00b7 CARTELLE", larghezza / 2, MARGINE + 8);
+
+            for (var i = 0; i < lista.length; i++) {
+              var col = i % perRiga;
+              var riga = Math.floor(i / perRiga);
+              disegnaCarta(
+                ctx,
+                lista[i],
+                MARGINE + col * (LARG + GAP),
+                MARGINE + TITOLO + riga * (ALT + GAP),
+                i
+              );
+            }
+            return tela;
+          }
+
+          function creaSingola(righe, indice) {
+            var larghezza = LARG + MARGINE * 2;
+            var altezza = ALT + MARGINE * 2;
+            var tela = document.createElement("canvas");
+            tela.width = larghezza * SCALA;
+            tela.height = altezza * SCALA;
+            var ctx = tela.getContext("2d");
+            ctx.scale(SCALA, SCALA);
+            ctx.fillStyle = "#2b0810";
+            ctx.fillRect(0, 0, larghezza, altezza);
+            disegnaCarta(ctx, righe, MARGINE, MARGINE, indice);
+            return tela;
+          }
+
+          /* ── download ────────────────────────────────────────────── */
+          function viaDataUrl(tela, nome) {
+            try {
+              var a = document.createElement("a");
+              a.href = tela.toDataURL("image/png");
+              a.download = nome;
+              a.rel = "noopener";
+              document.body.appendChild(a);
+              a.click();
+              setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+            } catch (e) {
+              avviso("Download non disponibile: usa Stampa / PDF.");
+            }
+          }
+
+          function scarica(tela, nome) {
+            try {
+              if (!tela.toBlob) { viaDataUrl(tela, nome); return; }
+              tela.toBlob(function (blob) {
+                try {
+                  if (!blob) { viaDataUrl(tela, nome); return; }
+                  var url = URL.createObjectURL(blob);
+                  var a = document.createElement("a");
+                  a.href = url;
+                  a.download = nome;
+                  a.rel = "noopener";
+                  document.body.appendChild(a);
+                  a.click();
+                  setTimeout(function () {
+                    URL.revokeObjectURL(url);
+                    if (a.parentNode) a.parentNode.removeChild(a);
+                  }, 2500);
+                  avviso("Download avviato: " + nome);
+                } catch (e) {
+                  viaDataUrl(tela, nome);
+                }
+              }, "image/png");
+            } catch (e) {
+              avviso("Download non disponibile: usa Stampa / PDF.");
+            }
+          }
+
+          function scaricaFoglio() {
+            try {
+              if (!cartelle.length) { generaTutte(); }
+              if (!cartelle.length) { avviso("Nessuna cartella da scaricare."); return; }
+              scarica(creaFoglio(cartelle), "tombola-cartelle-natale.png");
+            } catch (e) {
+              avviso("Non riesco a preparare il file.");
+            }
+          }
+
+          function scaricaUna(indice) {
+            try {
+              var righe = cartelle[indice];
+              if (!righe) return;
+              scarica(creaSingola(righe, indice), "tombola-cartella-" + (indice + 1) + ".png");
+            } catch (e) {
+              avviso("Non riesco a preparare il file.");
+            }
+          }
+
+          /* ── collegamenti ────────────────────────────────────────── */
+          if (btnGenera) btnGenera.addEventListener("click", generaTutte);
+          if (btnScarica) btnScarica.addEventListener("click", scaricaFoglio);
+          if (btnStampa) {
+            btnStampa.addEventListener("click", function () {
+              try {
+                if (!cartelle.length) generaTutte();
+                window.print();
+              } catch (e) {}
+            });
+          }
+          if (elCartelle) {
+            elCartelle.addEventListener("click", function (evento) {
+              try {
+                var bottone = evento.target && evento.target.closest ? evento.target.closest("[data-scarica]") : null;
+                if (!bottone) return;
+                scaricaUna(parseInt(bottone.getAttribute("data-scarica"), 10));
+              } catch (e) {}
+            });
+          }
+
+          /* prima generazione all'apertura */
+          generaTutte();
+        } catch (erroreGlobale) {}
+      })();
+    </script>
+  </body>
+</html>
