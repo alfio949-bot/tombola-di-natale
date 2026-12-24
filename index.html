@@ -892,7 +892,10 @@
               schermo = document.getElementById("schermo-protezione");
               avvisoEl = document.getElementById("avviso-protezione");
               antiFrame();
-              sorveglia();
+              try {
+                if (document.readyState === "complete") sorveglia();
+                else window.addEventListener("load", sorveglia);
+              } catch (e) {}
               setInterval(controllaStrumenti, 1200);
             } catch (e) {}
           });
