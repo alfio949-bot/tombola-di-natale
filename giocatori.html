@@ -314,13 +314,19 @@
           }, 1200);
           try { if (window.top !== window.self) { window.top.location = window.self.location.href; } } catch (e) { /* ignora */ }
           try {
-            new MutationObserver(function (m) {
-              m.forEach(function (x) {
-                Array.prototype.forEach.call(x.addedNodes, function (n) {
-                  if (n.nodeType === 1 && (n.tagName === "SCRIPT" || n.tagName === "IFRAME")) n.remove();
-                });
-              });
-            }).observe(document.documentElement, { childList: true, subtree: true });
+            var avviaGuardia = function () {
+              try {
+                new MutationObserver(function (m) {
+                  m.forEach(function (x) {
+                    Array.prototype.forEach.call(x.addedNodes, function (n) {
+                      if (n.nodeType === 1 && (n.tagName === "SCRIPT" || n.tagName === "IFRAME")) n.remove();
+                    });
+                  });
+                }).observe(document.documentElement, { childList: true, subtree: true });
+              } catch (e) { /* ignora */ }
+            };
+            if (document.readyState === "complete") avviaGuardia();
+            else window.addEventListener("load", avviaGuardia);
           } catch (e) { /* ignora */ }
         } catch (e) { /* ignora */ }
       })();
