@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://superagent-1958ad27.base44.app; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
 
     <link rel="icon" href="data:," />
@@ -764,6 +764,25 @@
         .cartella-box { break-inside: avoid; box-shadow: none; }
         @page { size: A4; margin: 12mm; }
       }
+
+      /* ---------- Cartelle digitali ---------- */
+      .giocatori-box {
+        background: linear-gradient(180deg, rgba(247,236,212,.07), rgba(247,236,212,.03));
+        border: 1px solid rgba(201,162,75,.3);
+        border-radius: 16px;
+        padding: 18px 16px;
+      }
+      .giocatori-testo { margin: 0 0 14px; color: var(--testo-tenue); font-size: 13.5px; line-height: 1.55; }
+      .giocatori-riga { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .giocatori-riga .btn-oro { width: auto; }
+      .codice-stanza {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 22px; font-weight: 700; letter-spacing: .18em;
+        color: var(--oro-chiaro);
+        border: 1px dashed rgba(201,162,75,.5);
+        border-radius: 10px; padding: 6px 14px;
+      }
+      .giocatori-nota { margin: 12px 0 0; font-size: 12px; color: var(--testo-tenue); opacity: .85; }
     </style>
   </head>
   <body>
@@ -957,6 +976,22 @@
         <button class="btn-secondario" id="btn-annulla-ultimo" type="button" disabled>Annulla ultimo</button>
         <button class="btn-secondario" id="btn-nuova" type="button">Nuova partita</button>
       </div>
+
+      <section class="sezione sezione-giocatori" aria-label="Cartelle digitali">
+        <div class="sezione-titolo">
+          <h2>Cartelle digitali</h2>
+          <span class="nota">ognuno sul suo telefono</span>
+        </div>
+        <div class="giocatori-box">
+          <p class="giocatori-testo">Apri la pagina dei giocatori sul telefono di ciascuno: scelgono quante cartelle vogliono, tutte diverse, e segnano i numeri con un tocco man mano che li chiami.</p>
+          <div class="giocatori-riga">
+            <span class="codice-stanza" id="codice-stanza">····</span>
+            <button class="btn-oro" id="btn-copia-link" type="button">Copia link giocatori</button>
+            <a class="btn-secondario" id="link-giocatori" href="giocatori.html" target="_blank" rel="noopener">Apri pagina giocatori</a>
+          </div>
+          <p class="giocatori-nota" id="stato-sync">Sincronizzazione in attesa della prima estrazione.</p>
+        </div>
+      </section>
 
       <section class="sezione sezione-cartelle" id="sezione-cartelle" aria-label="Cartelle della tombola">
         <div class="sezione-titolo">
@@ -1717,6 +1752,107 @@
           /* prima generazione all'apertura */
           generaTutte();
         } catch (erroreGlobale) {}
+      })();
+    </script>
+    <script>
+      /* Pubblica i numeri estratti: le cartelle digitali dei giocatori si aggiornano da sole. */
+      (function () {
+        "use strict";
+        try {
+          var API = "https://superagent-1958ad27.base44.app/functions/tombolaSync";
+          var CHIAVE = "tombola_stanza";
+          var elCodice = document.getElementById("codice-stanza");
+          var elStato = document.getElementById("stato-sync");
+          var elLink = document.getElementById("link-giocatori");
+          var btnCopia = document.getElementById("btn-copia-link");
+
+          function generaCodice() {
+            var lettere = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            var out = "";
+            for (var i = 0; i < 4; i++) out += lettere.charAt(Math.floor(Math.random() * lettere.length));
+            return out;
+          }
+          var stanza = "";
+          try { stanza = String(localStorage.getItem(CHIAVE) || ""); } catch (e) { stanza = ""; }
+          if (!/^[A-Z0-9]{4,8}$/.test(stanza)) stanza = generaCodice();
+          try { localStorage.setItem(CHIAVE, stanza); } catch (e) { /* ignora */ }
+
+          var urlRelativo = "giocatori.html?stanza=" + encodeURIComponent(stanza);
+          if (elCodice) elCodice.textContent = stanza;
+          if (elLink) elLink.setAttribute("href", urlRelativo);
+
+          var partita = "p" + Date.now();
+          var ultimaFirma = null;
+          var primoGiro = true;
+
+          function numeriEstratti() {
+            var out = [];
+            var celle = document.querySelectorAll("#tabellone .cella");
+            for (var i = 0; i < celle.length; i++) {
+              if (celle[i].classList.contains("uscita")) {
+                var n = parseInt(celle[i].textContent, 10);
+                if (n >= 1 && n <= 90) out.push(n);
+              }
+            }
+            return out;
+          }
+          function ultimoEstratto() {
+            var el = document.querySelector("#tabellone .cella.ultima");
+            return el ? (parseInt(el.textContent, 10) || 0) : 0;
+          }
+          function pubblica() {
+            try {
+              var numeri = numeriEstratti();
+              var firma = numeri.join(",");
+              if (primoGiro) {
+                primoGiro = false;
+                if (!numeri.length) { ultimaFirma = firma; return; }
+              }
+              if (firma === ultimaFirma) return;
+              if (!numeri.length) partita = "p" + Date.now();
+              ultimaFirma = firma;
+              fetch(API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ azione: "pubblica", stanza: stanza, numeri: numeri, ultimo: ultimoEstratto(), partita: partita })
+              }).then(function () {
+                if (elStato) elStato.textContent = "Sincronizzato · " + numeri.length + " numeri chiamati nella stanza " + stanza;
+              }).catch(function () {
+                if (elStato) elStato.textContent = "Sincronizzazione non disponibile: controlla la connessione.";
+              });
+            } catch (e) { /* ignora */ }
+          }
+          var tabellone = document.getElementById("tabellone");
+          if (tabellone) {
+            try {
+              new MutationObserver(pubblica).observe(tabellone, { subtree: true, attributes: true, attributeFilter: ["class"] });
+            } catch (e) { /* ignora */ }
+          }
+          setInterval(pubblica, 4000);
+          pubblica();
+
+          if (btnCopia) {
+            btnCopia.addEventListener("click", function () {
+              try {
+                var assoluto = new URL(urlRelativo, window.location.href).href;
+                var fatto = function () { if (elStato) elStato.textContent = "Link copiato: " + assoluto; };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                  navigator.clipboard.writeText(assoluto).then(fatto, function () { fatto(); });
+                } else {
+                  var ta = document.createElement("textarea");
+                  ta.value = assoluto;
+                  ta.style.position = "fixed";
+                  ta.style.opacity = "0";
+                  document.body.appendChild(ta);
+                  ta.select();
+                  try { document.execCommand("copy"); } catch (e) { /* ignora */ }
+                  document.body.removeChild(ta);
+                  fatto();
+                }
+              } catch (e) { /* ignora */ }
+            });
+          }
+        } catch (e) { /* ignora */ }
       })();
     </script>
   </body>
