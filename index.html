@@ -31,6 +31,10 @@
         --testo-tenue: #d9c39a;
       }
 
+      html {
+        overscroll-behavior-y: contain;
+      }
+
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
       html { scroll-behavior: smooth; }
@@ -830,6 +834,8 @@
               var cmd = e.ctrlKey || e.metaKey;
               var bloccato =
                 e.key === "F12" ||
+                e.key === "F5" ||
+                (cmd && (k === "r" || k === "f5")) ||
                 (cmd && e.shiftKey && (k === "i" || k === "j" || k === "c" || k === "k")) ||
                 (cmd && (k === "u" || k === "s")) ||
                 (e.metaKey && e.altKey && (k === "i" || k === "j" || k === "c"));
@@ -1190,6 +1196,34 @@
           }
         }
 
+        /* Persistenza della partita: sopravvive al refresh */
+        var CHIAVE_PARTITA = "tombola_partita_in_corso";
+
+        function salvaPartita() {
+          try {
+            localStorage.setItem(CHIAVE_PARTITA, JSON.stringify({ estratti: estratti }));
+          } catch (e) {}
+        }
+
+        function ripristinaPartita() {
+          try {
+            var grezzo = localStorage.getItem(CHIAVE_PARTITA);
+            if (!grezzo) return;
+            var salvata = JSON.parse(grezzo);
+            if (!salvata || !salvata.estratti || !salvata.estratti.length) return;
+            var puliti = [];
+            for (var i = 0; i < salvata.estratti.length; i++) {
+              var n = parseInt(salvata.estratti[i], 10);
+              if (n >= 1 && n <= TOTALE && puliti.indexOf(n) === -1) puliti.push(n);
+            }
+            if (!puliti.length) return;
+            estratti.length = 0;
+            for (var k = 0; k < puliti.length; k++) estratti.push(puliti[k]);
+            presentaNumero(estratti[estratti.length - 1]);
+            aggiorna();
+          } catch (e) {}
+        }
+
         function aggiorna() {
           var ultimo = estratti.length ? estratti[estratti.length - 1] : null;
           var mancano = TOTALE - estratti.length;
@@ -1239,6 +1273,8 @@
           } else if (!inEstrazione) {
             btnEstrai.textContent = estratti.length ? "Estrai un altro numero" : "Estrai un numero";
           }
+
+          salvaPartita();
         }
 
         function presentaNumero(numero) {
@@ -1359,6 +1395,7 @@
         });
 
         aggiorna();
+        ripristinaPartita();
       })();
     </script>
     <script>
@@ -1784,7 +1821,13 @@
           if (elCodice) elCodice.textContent = stanza;
           if (elLink) elLink.setAttribute("href", urlRelativo);
 
-          var partita = "p" + Date.now();
+          var CHIAVE_ID_PARTITA = "tombola_id_partita";
+          var partita = "";
+          try { partita = String(localStorage.getItem(CHIAVE_ID_PARTITA) || ""); } catch (e) { partita = ""; }
+          if (!partita) {
+            partita = "p" + Date.now();
+            try { localStorage.setItem(CHIAVE_ID_PARTITA, partita); } catch (e) {}
+          }
           var ultimaFirma = null;
           var primoGiro = true;
 
@@ -1812,7 +1855,10 @@
                 if (!numeri.length) { ultimaFirma = firma; return; }
               }
               if (firma === ultimaFirma) return;
-              if (!numeri.length) partita = "p" + Date.now();
+              if (!numeri.length) {
+                partita = "p" + Date.now();
+                try { localStorage.setItem(CHIAVE_ID_PARTITA, partita); } catch (e) {}
+              }
               ultimaFirma = firma;
               fetch(API, {
                 method: "POST",
@@ -1833,6 +1879,16 @@
           }
           setInterval(pubblica, 4000);
           pubblica();
+
+          /* Un refresh accidentale non deve far perdere la partita. */
+          window.addEventListener("beforeunload", function (e) {
+            try {
+              if (!numeriEstratti().length) return;
+              e.preventDefault();
+              e.returnValue = "La partita è in corso: uscendo i numeri restano salvati.";
+              return e.returnValue;
+            } catch (err) {}
+          });
 
           if (btnCopia) {
             btnCopia.addEventListener("click", function () {
