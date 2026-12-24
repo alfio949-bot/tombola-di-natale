@@ -176,6 +176,7 @@
       }
       .cella.chiamata:active { transform: scale(.92); }
       .cella.segnata {
+        opacity: 1;
         background: radial-gradient(circle at 50% 42%, var(--oro-chiaro) 0%, var(--oro) 70%);
         border-color: #a5813a;
         color: var(--inchiostro);
@@ -669,7 +670,6 @@
               if (stato.segni[i + ":" + n]) return;
               stato.segni[i + ":" + n] = true;
               b.className = "cella segnata";
-              b.disabled = true;
               salva();
               aggiornaRiga(Number(i));
               var info = premiDi(Number(i));
