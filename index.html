@@ -1904,7 +1904,7 @@
                 if (!el) return;
                 var tot = Number(d.cartelle) || 0;
                 var chi = Number(d.giocatori) || 0;
-                el.textContent = "Cartelle in gioco: " + tot + (chi ? " · " + chi + " giocatori" : "");
+                el.textContent = "Cartelle in gioco: " + tot + (chi ? " · " + chi + (chi === 1 ? " giocatore" : " giocatori") : "");
               }).catch(function () { /* ignora */ });
             } catch (e) { /* ignora */ }
           }
