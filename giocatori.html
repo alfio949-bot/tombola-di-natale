@@ -573,11 +573,30 @@
             }
             return quanti === 5;
           }
+          function livelloPremio(info) {
+            if (!info || !info.premi || !info.premi.length) return 0;
+            var valori = { ambo: 2, terna: 3, quaterna: 4, cinquina: 5, tombola: 6 };
+            var massimo = 0;
+            for (var i = 0; i < info.premi.length; i++) {
+              var v = valori[info.premi[i]] || 0;
+              if (v > massimo) massimo = v;
+            }
+            return massimo;
+          }
+          function maxRigaSegnati(i) {
+            var righe = stato.cartelle[i], massimo = 0;
+            for (var r = 0; r < 3; r++) {
+              var q = 0;
+              for (var c = 0; c < 9; c++) { var n = righe[r][c]; if (n && stato.segni[i + ":" + n]) q++; }
+              if (q > massimo) massimo = q;
+            }
+            return massimo;
+          }
           function premiDi(i) {
-            var tot = contaSegnati(i), lista = [];
-            if (tot >= 2) lista.push("ambo");
-            if (tot >= 3) lista.push("terna");
-            if (tot >= 4) lista.push("quaterna");
+            var tot = contaSegnati(i), massimoRiga = maxRigaSegnati(i), lista = [];
+            if (massimoRiga >= 2) lista.push("ambo");
+            if (massimoRiga >= 3) lista.push("terna");
+            if (massimoRiga >= 4) lista.push("quaterna");
             for (var r = 0; r < 3; r++) if (rigaCompleta(i, r)) { lista.push("cinquina"); break; }
             if (tot === 15) lista.push("tombola");
             return { totale: tot, premi: lista };
@@ -587,9 +606,10 @@
           function mancanoAllaProssima(i) {
             var tot = contaSegnati(i);
             if (tot >= 15) return 0;
-            if (tot < 2) return 2 - tot;
-            if (tot < 3) return 3 - tot;
-            if (tot < 4) return 4 - tot;
+            var miglioreRiga = maxRigaSegnati(i);
+            if (miglioreRiga < 2) return 2 - miglioreRiga;
+            if (miglioreRiga < 3) return 3 - miglioreRiga;
+            if (miglioreRiga < 4) return 4 - miglioreRiga;
             var massimoRiga = 0;
             for (var r = 0; r < 3; r++) {
               var quanti = 0;
@@ -775,12 +795,14 @@
               var i = b.getAttribute("data-i");
               if (stato.numeri.indexOf(n) === -1) return;
               if (stato.segni[i + ":" + n]) return;
+              var livelloPrima = livelloPremio(premiDi(Number(i)));
               stato.segni[i + ":" + n] = true;
               b.className = "cella segnata";
               salva();
               aggiornaRiga(Number(i));
               var info = premiDi(Number(i));
-              var ultimoPremio = info.premi.length ? info.premi[info.premi.length - 1] : "";
+              var livelloDopo = livelloPremio(info);
+              var ultimoPremio = livelloDopo > livelloPrima ? (info.premi[info.premi.length - 1] || "") : "";
               if (ultimoPremio === "tombola") mostraVittoria("TOMBOLA!", "Cartella " + (Number(i) + 1) + " completata");
               else if (ultimoPremio === "cinquina") mostraVittoria("Cinquina!", "Cartella " + (Number(i) + 1) + " · riga completa");
               else if (ultimoPremio === "quaterna" || ultimoPremio === "terna" || ultimoPremio === "ambo") avviso("Cartella " + (Number(i) + 1) + ": " + ultimoPremio);
