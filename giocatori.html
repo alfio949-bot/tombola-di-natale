@@ -262,6 +262,7 @@
         color: var(--oro-chiaro);
         opacity: 0.85;
       }
+      .btn-mini:disabled { opacity: 0.45; cursor: not-allowed; }
     </style>
   </head>
   <body>
@@ -703,6 +704,7 @@
 
           function inizia(quante) {
             try {
+              if (stato.numeri.length > 0 && stato.cartelle.length) { avviso("Partita iniziata: le cartelle non si possono più cambiare."); return; }
               stato.scelte = quante;
               stato.cartelle = generaCartelle(quante);
               stato.segni = {};
@@ -720,6 +722,13 @@
             try {
               elUltimo.textContent = stato.ultimo ? stato.ultimo : "–";
               elConta.textContent = String(stato.numeri.length);
+              var bloccato = stato.numeri.length > 0;
+              var btnCambia = document.getElementById("btn-cambia");
+              if (btnCambia) {
+                btnCambia.disabled = bloccato;
+                btnCambia.textContent = bloccato ? "Bloccate" : "Cambia";
+                btnCambia.title = bloccato ? "Partita iniziata: le cartelle restano queste" : "";
+              }
               var bottoni = elCartelle.querySelectorAll("button.cella[data-n]");
               for (var i = 0; i < bottoni.length; i++) {
                 var b = bottoni[i];
@@ -775,6 +784,7 @@
 
           document.getElementById("btn-cambia").addEventListener("click", function () {
             try {
+              if (stato.numeri.length > 0) { avviso("Partita iniziata: le cartelle non si possono più cambiare."); return; }
               stato.segni = {};
               salva();
               elGioco.hidden = true;
