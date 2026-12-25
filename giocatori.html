@@ -580,6 +580,34 @@
           }
 
           /* ---------- gioco ---------- */
+          var ID_GIOCATORE = "tombola_giocatore_id";
+
+          function idGiocatore() {
+            try {
+              var v = localStorage.getItem(ID_GIOCATORE);
+              if (!v || v.length < 6) {
+                v = "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+                localStorage.setItem(ID_GIOCATORE, v);
+              }
+              return v;
+            } catch (e) { return "g" + Date.now().toString(36); }
+          }
+
+          function registra() {
+            try {
+              fetch(API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  azione: "giocatore",
+                  stanza: stanza,
+                  giocatore: idGiocatore(),
+                  cartelle: stato.cartelle.length
+                })
+              }).catch(function () { /* ignora */ });
+            } catch (e) { /* ignora */ }
+          }
+
           function inizia(quante) {
             try {
               stato.scelte = quante;
@@ -587,6 +615,7 @@
               stato.segni = {};
               if (!stato.cartelle.length) { avviso("Riprova: cartelle non generate."); return; }
               salva();
+              registra();
               elAvvio.hidden = true;
               elGioco.hidden = false;
               disegna();
@@ -629,6 +658,7 @@
                 if (partitaNuova) {
                   stato.segni = {};
                   salva();
+                  registra();
                   avviso("Nuova partita: bollini azzerati");
                 }
                 if (cambiato || partitaNuova) { aggiorna(); for (var k = 0; k < stato.cartelle.length; k++) aggiornaRiga(k); }
