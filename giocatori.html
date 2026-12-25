@@ -246,6 +246,22 @@
         .scelte { grid-template-columns: repeat(6, 1fr); }
         .griglia { gap: 5px; }
       }
+      /* La cartella più vicina alla prossima vincita sale in cima */
+      .cartella.prima {
+        border-color: var(--oro);
+        box-shadow: 0 0 0 1px rgba(201, 162, 75, 0.35), 0 20px 44px -26px rgba(0, 0, 0, 0.9);
+      }
+      .cartella.prima .titolo::after {
+        content: "in vantaggio";
+        margin-left: 8px;
+        font-family: "Jost", system-ui, sans-serif;
+        font-size: 9.5px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--oro-chiaro);
+        opacity: 0.85;
+      }
     </style>
   </head>
   <body>
@@ -514,7 +530,9 @@
 
           function disegna() {
             var html = "";
-            for (var i = 0; i < stato.cartelle.length; i++) {
+            var ord = ordine();
+            for (var oi = 0; oi < ord.length; oi++) {
+              var i = ord[oi];
               var righe = stato.cartelle[i];
               html += '<article class="cartella" data-cartella="' + i + '">' +
                 '<header><span class="titolo">Cartella ' + (i + 1) + '</span>' +
@@ -534,6 +552,7 @@
             }
             elCartelle.innerHTML = html;
             for (var k = 0; k < stato.cartelle.length; k++) aggiornaRiga(k);
+            segnaPrima();
           }
 
           function contaSegnati(i) {
@@ -562,6 +581,64 @@
             for (var r = 0; r < 3; r++) if (rigaCompleta(i, r)) { lista.push("cinquina"); break; }
             if (tot === 15) lista.push("tombola");
             return { totale: tot, premi: lista };
+          }
+
+          /* Quanti numeri mancano alla prossima vincita di questa cartella */
+          function mancanoAllaProssima(i) {
+            var tot = contaSegnati(i);
+            if (tot >= 15) return 0;
+            if (tot < 2) return 2 - tot;
+            if (tot < 3) return 3 - tot;
+            if (tot < 4) return 4 - tot;
+            var massimoRiga = 0;
+            for (var r = 0; r < 3; r++) {
+              var quanti = 0;
+              for (var c = 0; c < 9; c++) {
+                var n = stato.cartelle[i][r][c];
+                if (n && stato.segni[i + ":" + n]) quanti++;
+              }
+              if (quanti > massimoRiga) massimoRiga = quanti;
+            }
+            if (massimoRiga < 5) return 5 - massimoRiga;
+            return 15 - tot;
+          }
+
+          /* Ordine: in cima la cartella più vicina alla prossima vincita */
+          function ordine() {
+            var idx = [];
+            for (var i = 0; i < stato.cartelle.length; i++) idx.push(i);
+            idx.sort(function (a, b) {
+              var ma = mancanoAllaProssima(a);
+              var mb = mancanoAllaProssima(b);
+              if (ma !== mb) return ma - mb;
+              return contaSegnati(b) - contaSegnati(a);
+            });
+            return idx;
+          }
+
+          function segnaPrima() {
+            try {
+              var figli = elCartelle.querySelectorAll(".cartella");
+              for (var i = 0; i < figli.length; i++) {
+                if (i === 0) figli[i].classList.add("prima");
+                else figli[i].classList.remove("prima");
+              }
+            } catch (e) { /* ignora */ }
+          }
+
+          /* Sposta le cartelle in ordine senza ridisegnarle */
+          function riordina() {
+            try {
+              var perIndice = {};
+              var figli = elCartelle.querySelectorAll(".cartella");
+              for (var i = 0; i < figli.length; i++) perIndice[figli[i].getAttribute("data-cartella")] = figli[i];
+              var ord = ordine();
+              for (var j = 0; j < ord.length; j++) {
+                var el = perIndice[String(ord[j])];
+                if (el) elCartelle.appendChild(el);
+              }
+              segnaPrima();
+            } catch (e) { /* ignora */ }
           }
           function aggiornaRiga(i) {
             try {
@@ -707,6 +784,7 @@
               if (ultimoPremio === "tombola") mostraVittoria("TOMBOLA!", "Cartella " + (Number(i) + 1) + " completata");
               else if (ultimoPremio === "cinquina") mostraVittoria("Cinquina!", "Cartella " + (Number(i) + 1) + " · riga completa");
               else if (ultimoPremio === "quaterna" || ultimoPremio === "terna" || ultimoPremio === "ambo") avviso("Cartella " + (Number(i) + 1) + ": " + ultimoPremio);
+              riordina();
             } catch (e) { /* ignora */ }
           });
 
