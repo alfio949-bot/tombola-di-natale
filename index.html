@@ -388,14 +388,23 @@
       /* ---------- Tabellone ---------- */
       .tabellone {
         display: grid;
-        grid-template-columns: repeat(10, 1fr);
-        gap: 5px;
+        grid-template-columns: 1fr;
+        gap: 10px;
         padding: 14px;
         border: 1px solid rgba(201, 162, 75, 0.35);
         border-radius: 18px;
         background:
           linear-gradient(180deg, rgba(247, 236, 212, 0.06), rgba(247, 236, 212, 0.02));
         box-shadow: 0 24px 50px rgba(0, 0, 0, 0.30);
+      }
+      .blocco-tabellone {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+        padding: 9px 8px;
+        border: 1px solid rgba(201, 162, 75, 0.24);
+        border-radius: 12px;
+        background: rgba(43, 8, 16, 0.28);
       }
       .cella {
         aspect-ratio: 1;
@@ -548,7 +557,7 @@
 
       @media (min-width: 720px) {
         .pagina { padding-top: 44px; }
-        .tabellone { gap: 7px; padding: 18px; }
+        .tabellone { grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 14px; }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -971,7 +980,7 @@
       <section class="sezione" aria-label="Tabellone">
         <div class="sezione-titolo">
           <h2>Tabellone</h2>
-          <span class="nota">1 &ndash; 90</span>
+          <span class="nota" id="contatore-cartelle">Cartelle in gioco: 0</span>
         </div>
         <div class="tabellone" id="tabellone" role="img" aria-label="Tabellone dei numeri da 1 a 90, con quelli già estratti evidenziati"></div>
         <div class="legenda" aria-hidden="true">
@@ -1141,11 +1150,17 @@
 
         /* Costruzione del tabellone 1-90 */
         var celle = {};
+        var blocco = null;
         for (var n = 1; n <= TOTALE; n++) {
+          if ((n - 1) % 15 === 0) {
+            blocco = document.createElement("div");
+            blocco.className = "blocco-tabellone";
+            tabellone.appendChild(blocco);
+          }
           var cella = document.createElement("div");
           cella.className = "cella";
           cella.textContent = n;
-          tabellone.appendChild(cella);
+          blocco.appendChild(cella);
           celle[n] = cella;
         }
 
@@ -1877,6 +1892,25 @@
               new MutationObserver(pubblica).observe(tabellone, { subtree: true, attributes: true, attributeFilter: ["class"] });
             } catch (e) { /* ignora */ }
           }
+          function leggiConteggio() {
+            try {
+              fetch(API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ azione: "leggi", stanza: stanza })
+              }).then(function (r) { return r.json(); }).then(function (d) {
+                if (!d || d.ok !== true) return;
+                var el = document.getElementById("contatore-cartelle");
+                if (!el) return;
+                var tot = Number(d.cartelle) || 0;
+                var chi = Number(d.giocatori) || 0;
+                el.textContent = "Cartelle in gioco: " + tot + (chi ? " · " + chi + " giocatori" : "");
+              }).catch(function () { /* ignora */ });
+            } catch (e) { /* ignora */ }
+          }
+          setInterval(leggiConteggio, 4000);
+          leggiConteggio();
+
           setInterval(pubblica, 4000);
           pubblica();
 
